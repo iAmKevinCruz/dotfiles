@@ -1,0 +1,815 @@
+# Umbriel example configuration
+
+# Distribution packages normally install this file as
+# /usr/share/umbriel/config.toml. Copy it to ~/.config/umbriel/config.toml
+# before making personal changes. Creating the user file and saving later edits
+# both apply live, so a logout is not needed.
+
+# Validate the standard config without starting or disturbing the compositor:
+#   umbriel validate
+# Use `-c` for a custom config path:
+#   umbriel validate -c /path/to/config.toml
+
+# Complete documentation: https://docs.noctalia.dev/umbriel/
+
+# ─────────────────────────────── Includes ───────────────────────────────────
+# Split large configurations into smaller files. Required files are applied in
+# list order, followed by optional files, then values in this main file.
+# Missing optional files are silently ignored and remain watched. Relative
+# paths start from the directory containing this file.
+# Documentation: https://docs.noctalia.dev/umbriel/configuration/#include
+# ────────────────────────────────────────────────────────────────────────────
+
+[include]
+files = []                                      # Example: ["appearance.toml", "outputs.toml"]
+
+[include.optional]
+files = ["~/.config/umbriel/noctalia.toml"]     # Noctalia palette; watched even before it exists
+
+# ─────────────────────────────── General ────────────────────────────────────
+# Configure startup commands, session behavior, environment variables, and
+# hardware events.
+# Documentation: https://docs.noctalia.dev/umbriel/configuration/#general
+# ────────────────────────────────────────────────────────────────────────────
+
+[general]
+autostart = [
+  "noctalia",
+  "systemctl --user start vicinae.service",
+]
+mod_key = "Super"                              # Keep Mod stable in native and nested sessions
+xwayland = true                                 # Requires xwayland-satellite; restart to change
+show_cheatsheet = false                         # Mod+Shift+Slash opens it when needed
+focus_on_activate = false                       # Do not let unsolicited requests steal focus
+honor_restored_maximize = false                 # Apps start in the compositor layout
+
+# Native GPU exclusions
+# Changes require a restart. Use a PCI address if the GPU may start bound to vfio-pci.
+# Device paths must resolve at startup or Umbriel refuses to start.
+# Documentation: https://docs.noctalia.dev/umbriel/configuration/#drm-devices
+# [drm]
+# ignored_devices = ["/dev/dri/by-path/pci-0000:01:00.0-card"]
+# ignored_pci_addresses = ["0000:01:00.0"]
+
+# Session environment
+# Values apply only at session startup. Native sessions also publish them to
+# newly started systemd user services. Add or uncomment values as needed.
+# Documentation: https://docs.noctalia.dev/umbriel/configuration/#environment
+
+[environment]
+# GTK_THEME = "Adwaita:dark"
+# QT_QPA_PLATFORMTHEME = "qt5ct"
+
+# Hardware events
+# These commands run when a laptop lid opens or closes. Uncomment either hook
+# to enable it.
+# Documentation: https://docs.noctalia.dev/umbriel/configuration/#events
+
+[events]
+# lid_close = "notify-send 'The laptop lid is closed'"
+# lid_open = "notify-send 'The laptop lid is open'"
+
+# ─────────────────────────────── Outputs ────────────────────────────────────
+# Configure monitor identity, mode, logical placement, scaling, HDR, VRR, and
+# workspace inventory. Run `umbriel outputs` to list names and available modes.
+# Documentation: https://docs.noctalia.dev/umbriel/outputs/
+# ────────────────────────────────────────────────────────────────────────────
+
+# Output sections are machine-specific, so this example stays commented.
+# Uncomment the complete block below and replace DP-1 with the correct name.
+# Use a connector when the rule belongs to a port. To follow one physical
+# display between machines or ports, replace the header with its quoted Config
+# name, for example [output."Some Make Some Model ABC123"].
+
+# [output.DP-1]
+# enabled = true                                # False removes the output but preserves its state
+# mode = "2560x1440@144"                        # WIDTHxHEIGHT or WIDTHxHEIGHT@HZ
+# position = [0, 0]                             # Logical top-left; omit for automatic placement
+# scale = 1.25                                  # Logical size is mode size divided by scale
+# transform = "normal"                          # normal, 90, 180, 270, or a flipped variant
+# vrr = "fullscreen"                            # disabled, always, or fullscreen
+# tearing = true                                # Permit eligible fullscreen asynchronous flips
+# direct_scanout = true                         # False forces composition on this output
+# hdr = "auto"                                  # off, on, auto, or fullscreen
+# sdr_white = 203                               # SDR reference white in cd/m2 during HDR
+# workspaces = 5                                # Omit for dynamic workspaces
+# workspace_axis = "horizontal"                 # vertical or horizontal workspace arrangement
+
+# Replace the count with ["WEB", "CHAT", "MEDIA"] for named static workspaces,
+# or with "dynamic" to state the dynamic default explicitly. A dynamic output
+# can keep a minimum number of workspaces instead, so a bar always shows them:
+# [output.DP-1]
+# min_workspaces = 3                            # Dynamic floor; rejected with a static inventory
+
+# Framework 16 internal display. Leave position unset so docks and external
+# displays are placed adjacently without machine-specific coordinates.
+[output.eDP-1]
+enabled = true
+mode = "2560x1600@165"
+scale = 1.2
+transform = "normal"
+vrr = "fullscreen"                             # Adaptive sync for fullscreen games/video
+tearing = true                                  # Permit it only when a fullscreen client asks
+direct_scanout = true                           # Best battery/performance path when eligible
+hdr = "off"                                    # The Framework 16 panel is an SDR display
+workspaces = "dynamic"
+
+# New scrolling columns on this output can use a different initial width. This
+# affects new columns only; existing columns keep their current size.
+# Documentation: https://docs.noctalia.dev/umbriel/outputs/#initial-scrolling-width
+# [output.DP-1.layout.scrolling]
+# default_width_fraction = 0.4
+
+# ────────────────────────────── Workspaces ──────────────────────────────────
+# Choose global workspace behavior. Each output uses dynamic workspaces unless
+# its output section defines a static count or list of names.
+# Documentation: https://docs.noctalia.dev/umbriel/workspaces/
+# ────────────────────────────────────────────────────────────────────────────
+
+[workspaces]
+# Re-selecting the active workspace jumps back to the previous one.
+back_and_forth = true
+empty_above = false
+
+# Workspace rules customize layout without creating workspaces. Select exactly
+# one `index` or `name`; `output` is optional. This recipe works with dynamic
+# inventories and static inventories that contain workspace 2. Uncomment the
+# complete block.
+# Documentation: https://docs.noctalia.dev/umbriel/workspaces/#workspace-rules
+
+# [[workspace]]
+# index = 2
+# output = "DP-1"
+# layout.mode = "dwindle"
+# layout.gap = 4
+# layout.struts.top = 24
+# layout.scrolling.center_underfull_strip = false
+# layout.dwindle.preserve_split = true
+
+# A name selector must exist in a static output inventory, for example
+# `workspaces = ["WEB", "CHAT"]` in the matching output block.
+
+# [[workspace]]
+# name = "CHAT"
+# output = "DP-1"
+# layout.mode = "master"
+
+# ─────────────────────────────── Colors ─────────────────────────────────────
+# Configure every color Umbriel paints. Values stay commented so an included
+# Noctalia-generated palette can supply them without this main file winning.
+# Documentation: https://docs.noctalia.dev/umbriel/appearance/#colors
+# ────────────────────────────────────────────────────────────────────────────
+
+[colors]
+# background = "#141419FF"                      # Internal panels and banners
+# text_primary = "#E8E8EAFF"                    # Primary text
+# text_muted = "#8A8A92FF"                      # Secondary help and status text
+# accent_primary = "#7AA3FFFF"                  # Titles, key chords, and primary emphasis
+# accent_secondary = "#F5C96BFF"                # Group headings and secondary emphasis
+# warning = "#F5C96BFF"                         # Warning text and warning-only diagnostics
+# error = "#FF6B6BFF"                           # Error text, confirmations, and diagnostics
+# insert_hint = "#7FC8FF80"                     # Drag-and-drop target preview
+# backdrop = "#000000FF"                        # Fullscreen gaps and lock screen
+# shadow = "#0000007F"                          # Window shadow
+
+[colors.border]
+# focused = "#7AA3FFFF"                         # Focused window border
+# unfocused = "#292933FF"                       # Unfocused window border
+# scratchpad_focused = "#E5C07BFF"              # Focused scratchpad border
+# scratchpad_unfocused = "#5C4A2AFF"            # Unfocused scratchpad border
+# outer = "#1A1A1FFF"                           # Outer border ring
+
+[colors.overview]
+# background_tint = "#10101430"                 # Tint over the desktop background
+# workspace_background = "#00000044"            # Background behind each workspace
+# badge = "#7AA3FFFF"                           # Overview shortcut badge
+
+# ───────────────────────────── Appearance ───────────────────────────────────
+# Configure window decoration geometry, blur, shadows, and other visual
+# effects.
+# Documentation: https://docs.noctalia.dev/umbriel/appearance/#window-appearance
+# ────────────────────────────────────────────────────────────────────────────
+
+[appearance]
+prefer_no_csd = true                            # Prefer Umbriel's border-only decoration
+border_width = 2                                # Inner border width, 0-100 logical pixels
+outer_border_width = 0                          # Optional outer ring, 0-100 logical pixels
+corner_radius = 10                              # Radius of the final decorated edge, 0-100
+drag_opacity = 0.75                             # Window opacity during a tiled or floating drag
+
+[appearance.blur]
+# This is the global blur engine. A matching window or layer rule must still
+# opt a surface into blur.
+enabled = true                                  # Disable blur and release per-output effect buffers
+optimized = true                                # Reuse one cached background blur per output
+passes = 3                                      # Blur passes, 0-8
+radius = 3                                      # Blur radius, 0-100
+noise = 0.02                                    # Noise overlay, 0.0-1.0
+brightness = 0.9                                # 0.0-2.0
+contrast = 0.9                                  # 0.0-2.0
+saturation = 1.1                                # 0.0-2.0
+
+[appearance.shadow]
+# Custom window shaders automatically shape the shadow from their output alpha.
+# Shadows stay beneath windows and follow closing snapshots as well.
+enabled = true                                  # Draw shadows behind non-fullscreen windows
+softness = 10                                   # Gaussian softness, 0-200; 0 is a hard edge
+offset_x = 2                                    # Horizontal offset, -200 to 200
+offset_y = 2                                    # Vertical offset, -200 to 200
+
+# ──────────────────────────────── Input ─────────────────────────────────────
+# Configure keyboards, pointers, tablets, cursor behavior, and focus policy.
+# Documentation: https://docs.noctalia.dev/umbriel/input/
+# ────────────────────────────────────────────────────────────────────────────
+
+[input]
+middle_click_paste = true                       # Primary-selection paste; applies on reload
+window_drag_toggle = "none"                     # Retarget a window drag: "none", "floating", or "pinned"
+
+[input.keyboard]
+# Match the existing niri setup: Caps Lock is another Ctrl.
+layout = ""
+variant = ""
+options = "ctrl:nocaps"
+repeat_rate = 40
+repeat_delay = 300
+numlock_toggle = true
+track_layout = "global"
+
+[input.touchpad]
+tap = true
+natural_scroll = true                          # Flip both vertical and horizontal 3-finger swipes
+
+[input.mouse]
+natural_scroll = false
+# Keep libinput's adaptive profile; this only sets neutral pointer speed.
+sensitivity = 0.0
+scroll_wheel_step = 60
+
+[input.tablet]
+enabled = true                                  # False disables tablet tools and pads
+# map_to_output = "DP-1"                        # Connector or monitor Config name
+# map_to_focused_output = false
+# map_to_focused_window = false                 # Focused-window mapping has highest priority
+# left_handed = false
+# calibration_matrix = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0]
+
+[input.cursor]
+theme = ""
+size = 24
+hardware_cursor = true
+follows_focus = false
+hide_when_typing = false
+hide_timeout_ms = 0
+
+[input.focus]
+follows_mouse = false                           # Focus the pointer target after pointer motion
+# Refuse hover focus when revealing a window would scroll farther than this
+# many viewport widths. Omit the key for no limit.
+# follows_mouse_max_scroll = 0.5
+
+# Exact, case-sensitive per-device overrides inherit their device-kind table.
+# Find names with `libinput list-devices`. Uncomment each complete block needed.
+# Documentation: https://docs.noctalia.dev/umbriel/input/#per-device-overrides
+
+# [[input.device]]
+# name = "Acme Split Keyboard"
+# layout = "us"
+# variant = "colemak_dh"
+# repeat_rate = 40
+# repeat_delay = 250
+
+# [[input.device]]
+# name = "Acme Precision Touchpad"
+# tap = true
+# natural_scroll = false
+# accel_profile = "flat"
+# sensitivity = 0.0
+# disable_while_typing = false
+# click_method = "clickfinger"
+
+# [[input.device]]
+# name = "Acme Gaming Mouse"
+# accel_profile = "flat"
+# sensitivity = 0.0
+# scroll_button = "MouseBack"
+# scroll_button_lock = false
+
+# ────────────────────────────── Scratchpads ─────────────────────────────────
+# With no entries below, Umbriel creates one implicit scratchpad named
+# `default`, and bare scratchpad actions select it. Defining any named
+# scratchpad disables that implicit default and requires a name suffix on every
+# scratchpad action. Names must be unique, and `default` is reserved.
+# Documentation: https://docs.noctalia.dev/umbriel/scratchpads/
+# ────────────────────────────────────────────────────────────────────────────
+
+# [[scratchpad]]
+# name = "terminal"
+
+# [[scratchpad]]
+# name = "music"
+
+# ─────────────────────────────── Keybinds ───────────────────────────────────
+# Bind chords to compositor actions. Configured chords replace matching
+# built-ins; built-in chords not mentioned here remain active.
+# Syntax: https://docs.noctalia.dev/umbriel/keybinds/
+# Actions: https://docs.noctalia.dev/umbriel/actions/
+# ────────────────────────────────────────────────────────────────────────────
+
+[keybinds]
+
+# Help and launchers
+"Mod+Shift+Slash" = { action = "cheatsheet-toggle", repeat = false }
+"Mod" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+T" = { action = "spawn ghostty", repeat = false }
+# "Super+Alt+M" = { action = "spawn /home/kevin/.local/bin/meeting-notes-toggle", repeat = false }
+"Mod+D" = { action = "spawn fuzzel", repeat = false }
+"Mod+Space" = { action = "spawn vicinae toggle", repeat = false }
+# "Ctrl+Alt+Shift+H" = { action = "spawn /home/kevin/.local/bin/hermes desktop", repeat = false }
+"Mod+Shift+Space" = { action = "spawn pkill -9 vicinae; systemctl --user restart vicinae.service", repeat = false }
+
+# Media, volume, and Framework brightness keys
+"XF86AudioRaiseVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", allow_when_locked = true }
+"XF86AudioMicMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", allow_when_locked = true }
+"XF86AudioPlay" = { action = "spawn playerctl play-pause", allow_when_locked = true }
+"XF86AudioStop" = { action = "spawn playerctl stop", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn playerctl previous", allow_when_locked = true }
+"XF86AudioNext" = { action = "spawn playerctl next", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn brightnessctl --class=backlight set +10%", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn brightnessctl --class=backlight set 10%-", allow_when_locked = true }
+
+# Toggle layout
+"Mod+Alt+L" = "workspace-set-layout toggle"
+
+# Focus: arrows and vim keys
+"Mod+Left" = "window-focus-left"
+"Mod+Down" = "window-focus-down"
+"Mod+Up" = "window-focus-up"
+"Mod+Right" = "window-focus-right"
+"Mod+H" = "window-focus-left"
+"Mod+J" = "window-focus-down"
+"Mod+K" = "window-focus-up"
+"Mod+L" = "window-focus-right"
+"Mod+Home" = "column-focus-first"
+"Mod+End" = "column-focus-last"
+
+# Move within the current workspace
+"Mod+Ctrl+Left" = "column-move-left"
+"Mod+Ctrl+Down" = "window-move-down"
+"Mod+Ctrl+Up" = "window-move-up"
+"Mod+Ctrl+Right" = "column-move-right"
+"Mod+Ctrl+H" = "column-move-left"
+"Mod+Ctrl+J" = "window-move-down"
+"Mod+Ctrl+K" = "window-move-up"
+"Mod+Ctrl+L" = "column-move-right"
+"Mod+Ctrl+Home" = "column-move-to-first"
+"Mod+Ctrl+End" = "column-move-to-last"
+
+# Focus and move across outputs
+"Mod+Shift+Left" = "output-focus-left"
+"Mod+Shift+Down" = "output-focus-down"
+"Mod+Shift+Up" = "output-focus-up"
+"Mod+Shift+Right" = "output-focus-right"
+"Mod+Shift+H" = "output-focus-left"
+"Mod+Shift+J" = "output-focus-down"
+"Mod+Shift+K" = "output-focus-up"
+"Mod+Shift+L" = "output-focus-right"
+"Mod+Ctrl+Shift+Left" = "column-move-to-output-left"
+"Mod+Ctrl+Shift+Down" = "column-move-to-output-down"
+"Mod+Ctrl+Shift+Up" = "column-move-to-output-up"
+"Mod+Ctrl+Shift+Right" = "column-move-to-output-right"
+"Mod+Ctrl+Shift+H" = "column-move-to-output-left"
+"Mod+Ctrl+Shift+J" = "column-move-to-output-down"
+"Mod+Ctrl+Shift+K" = "column-move-to-output-up"
+"Mod+Ctrl+Shift+L" = "column-move-to-output-right"
+
+# Workspaces
+"Mod+Page_Down" = "workspace-next"
+"Mod+Page_Up" = "workspace-previous"
+"Mod+U" = "workspace-next"
+"Mod+I" = "workspace-previous"
+"Mod+Ctrl+Page_Down" = "column-move-to-workspace-next"
+"Mod+Ctrl+Page_Up" = "column-move-to-workspace-previous"
+"Mod+Ctrl+U" = "column-move-to-workspace-next"
+"Mod+Ctrl+I" = "column-move-to-workspace-previous"
+"Mod+Shift+Page_Down" = "workspace-move-down"
+"Mod+Shift+Page_Up" = "workspace-move-up"
+"Mod+Shift+U" = "workspace-move-down"
+"Mod+Shift+I" = "workspace-move-up"
+"Mod+WheelDown" = { action = "workspace-next", cooldown_ms = 150 }
+"Mod+WheelUp" = { action = "workspace-previous", cooldown_ms = 150 }
+"Mod+Ctrl+WheelDown" = { action = "column-move-to-workspace-next", cooldown_ms = 150 }
+"Mod+Ctrl+WheelUp" = { action = "column-move-to-workspace-previous", cooldown_ms = 150 }
+
+"Mod+1" = "workspace-switch 1"
+"Mod+2" = "workspace-switch 2"
+"Mod+3" = "workspace-switch 3"
+"Mod+4" = "workspace-switch 4"
+"Mod+5" = "workspace-switch 5"
+"Mod+6" = "workspace-switch 6"
+"Mod+7" = "workspace-switch 7"
+"Mod+8" = "workspace-switch 8"
+"Mod+9" = "workspace-switch 9"
+"Mod+Ctrl+1" = "column-move-to-workspace 1"
+"Mod+Ctrl+2" = "column-move-to-workspace 2"
+"Mod+Ctrl+3" = "column-move-to-workspace 3"
+"Mod+Ctrl+4" = "column-move-to-workspace 4"
+"Mod+Ctrl+5" = "column-move-to-workspace 5"
+"Mod+Ctrl+6" = "column-move-to-workspace 6"
+"Mod+Ctrl+7" = "column-move-to-workspace 7"
+"Mod+Ctrl+8" = "column-move-to-workspace 8"
+"Mod+Ctrl+9" = "column-move-to-workspace 9"
+
+# Layout and window state
+"Mod+O" = { action = "overview-toggle", repeat = false }
+"Mod+Q" = { action = "window-close", repeat = false }
+"Mod+Bracketleft" = "window-consume-or-expel-left"
+"Mod+Bracketright" = "window-consume-or-expel-right"
+"Mod+Comma" = "window-consume-left"
+"Mod+Period" = "window-consume-or-expel-right"
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Shift+R" = "window-cycle-primary-extent-back"
+"Mod+Ctrl+Shift+R" = "window-cycle-secondary-extent"
+"Mod+F" = "window-toggle-maximize"
+"Mod+Shift+F" = "window-toggle-fullscreen"
+"Mod+M" = "window-toggle-maximize-to-edges"
+"Mod+C" = "column-center"
+"Mod+Minus" = "window-modify-width-right -0.1"
+"Mod+Equal" = "window-modify-width-right 0.1"
+"Mod+Shift+Minus" = "window-modify-height-down -0.1"
+"Mod+Shift+Equal" = "window-modify-height-down 0.1"
+"Mod+V" = "window-toggle-floating"
+"Mod+Shift+V" = "window-focus-switch-floating"
+"Mod+MouseMiddle" = "layout-scroll-drag"
+
+# Scratchpad moved off Mod+Space so Vicinae keeps its familiar chord
+"Alt+Space" = "scratchpad-toggle"
+# "Alt+Shift+Space" = "window-move-to-scratchpad"
+"Alt+Ctrl+Space" = "window-toggle-scratchpad"
+
+# Screenshots and session
+"Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Ctrl+Print" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+"Mod+Escape" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+"Mod+Shift+E" = { action = "session-quit", repeat = false }
+"Ctrl+Alt+Delete" = { action = "session-quit", repeat = false }
+"Mod+Shift+P" = { action = "dpms-off", repeat = false }
+"Ctrl+Space" = { action = "spawn handy --toggle-transcription", repeat = false }
+
+# App focus-or-launch (meh = Ctrl+Alt+Shift)
+"Ctrl+Alt+Shift+Z" = { action = "spawn /home/kevin/.local/bin/focus-or-launch ^zen$ zen-browser", repeat = false }
+"Ctrl+Alt+Shift+T" = { action = "spawn /home/kevin/.local/bin/focus-or-launch ghostty ghostty", repeat = false }
+"Ctrl+Alt+Shift+S" = { action = "spawn /home/kevin/.local/bin/focus-or-launch ^slack$ slack", repeat = false }
+"Ctrl+Alt+Shift+M" = { action = "spawn /home/kevin/.local/bin/focus-or-launch superhuman brave-browser --app=https://mail.superhuman.com --user-data-dir=/home/kevin/.config/webapps/superhuman --class=webapp-superhuman", repeat = false }
+"Ctrl+Alt+Shift+G" = { action = "spawn /home/kevin/.local/bin/focus-or-launch ^Sunsama$ /home/kevin/Applications/Sunsama.AppImage", repeat = false }
+"Ctrl+Alt+Shift+E" = { action = "spawn /home/kevin/.local/bin/focus-or-launch ^emacs$ emacsclient -c -n", repeat = false }
+"Ctrl+Alt+Shift+B" = { action = "spawn /home/kevin/.local/bin/focus-or-launch ^bruno$ /home/kevin/Applications/Bruno.AppImage", repeat = false }
+"Ctrl+Alt+Shift+N" = { action = "spawn /home/kevin/.local/bin/focus-or-launch ^ZenNotes$ /home/kevin/Applications/ZenNotes.AppImage --disable-renderer-backgrounding --disable-backgrounding-occluded-windows --disable-background-timer-throttling", repeat = false }
+"Ctrl+Alt+Shift+O" = { action = "spawn /home/kevin/.local/bin/focus-or-launch obsidian /home/kevin/Applications/Obsidian.AppImage", repeat = false }
+"Ctrl+Alt+Shift+H" = { action = "spawn /home/kevin/.local/bin/focus-or-launch ^herdr-app$ /home/kevin/.local/bin/herdr-app", repeat = false }
+
+# Wispr Flow recovery: Hub window goes dead after the meeting-shortcut/Back
+# interaction bricks it (tray menu + Alt+Super+M both no-op). Force-quits and
+# relaunches the app. See ~/.local/bin/wispr-flow-recover for details.
+"Ctrl+Alt+Shift+W" = { action = "spawn /home/kevin/.local/bin/wispr-flow-recover", repeat = false }
+
+# ─────────────────────────────── Layout ─────────────────────────────────────
+# Configure the default tiling mode and shared sizing behavior. Workspace rules
+# above can override these values for individual workspaces.
+# Documentation: https://docs.noctalia.dev/umbriel/layout/
+# ────────────────────────────────────────────────────────────────────────────
+
+[layout]
+mode = "scrolling"                              # scrolling, dwindle, or master
+gap = 8                                         # Logical pixels between tiles, 0-500
+extent_presets = [0.333, 0.5, 0.667]             # Width and height cycling fractions
+
+[layout.struts]
+# Signed logical pixels reserved after panel exclusive zones. Negative values
+# expand the tiled area beyond that edge.
+left = 0                                        # -65535 to 65535
+right = 0
+top = 0
+bottom = 0
+
+[layout.scrolling]
+# The strip axis is perpendicular to the output's workspace_axis.
+default_extent_fraction = 0.5                   # Initial width for new columns, 0.1-1.0
+center_underfull_strip = true                   # Center a strip narrower than the viewport
+center_focused = "never"                       # Do not always center the focused column
+
+[layout.dwindle]
+# preserve_split = false                        # Keep every split direction fixed after creation
+
+[layout.master]
+position = "left"                               # left or right master area
+default_width_fraction = 0.55                   # Initial master area fraction, 0.1-0.9
+new_on_top = true                               # Put new windows at the top of the stack
+
+# ───────────────────────────── Window Rules ─────────────────────────────────
+# Match windows by application ID, title, XDG tag, content type, or focus state.
+# Opening settings apply once; effects and output policies update while mapped.
+# Documentation: https://docs.noctalia.dev/umbriel/window-rules/
+# ────────────────────────────────────────────────────────────────────────────
+
+# Blur every window. Keep this selectorless rule first so later matching rules
+# can override individual blur settings.
+[[window_rule]]
+blur = true
+blur_optimized = false
+
+# Noctalia settings
+[[window_rule]]
+match.app_id = "^dev.noctalia.Noctalia$"
+default_floating = true
+default_floating_size_px = { width = 1080, height = 920 }
+
+# Satty annotation editor
+[[window_rule]]
+match.app_id = "^com[.]gabm[.]satty$"
+default_floating = true
+default_focused = true
+
+# Handy speech-to-text overlay
+[[window_rule]]
+match.app_id = "^handy$"
+default_floating = true
+default_focused = true
+
+# Meeting notes: tall floating panel on the right
+[[window_rule]]
+match.app_id = "^meeting-notes[.]ghostty$"
+default_floating = true
+default_focused = true
+default_floating_size = { width = 0.4, height = 1.0 }
+default_position = { x = 0, y = 0, anchor = "top_right" }
+
+# Noctalia share picker
+[[window_rule]]
+match.app_id = "^dev.noctalia.UmbrielSharePicker$"
+default_floating = true
+default_floating_size_px = { width = 800, height = 600 }
+
+# Browsers expose no semantic PiP role or global position control.
+[[window_rule]]
+match.title = "^(Picture-in-Picture|Picture in picture)$"
+default_floating = true
+default_maximize = false
+default_position = { x = 20, y = 20, anchor = "bottom_right" }
+
+# Keep Steam notification toasts in the bottom-right corner without stealing
+# focus, and pin them so workspace switches do not hide them.
+[[window_rule]]
+match.title = "^notificationtoasts_.+_desktop"
+default_position = { x = 0, y = 0, anchor = "bottom_right" }
+default_focused = false
+default_pinned = true
+
+# Wispr Flow's floating dictation pill ("Status"). It's meant to be a small,
+# unobtrusive overlay, but without this rule it picks up the same blur,
+# border, shadow, and rounding as every other window — which turns a
+# transparent pill into an opaque blocked-out box and clips its own hover
+# tooltips (tooltips are xdg popups, which inherit the parent's blur via
+# blur_popups). Strip all of that for just this window.
+[[window_rule]]
+match.app_id = "^wispr-flow$"
+match.title = "^Status$"
+blur = false
+blur_popups = false
+default_focused = false
+
+# Optional placement recipe. Output names follow the same rules as [output.*].
+
+# [[window_rule]]
+# match.app_id = "^org[.]example[.]Chat$"
+# default_output = "DP-1"
+# default_workspace = 2
+# default_focused = false
+
+# Open an application maximized while keeping its parented dialogs natural-sized.
+
+# [[window_rule]]
+# match.app_id = "^example-app$"
+# default_maximize = true
+
+# Open an application maximized to usable-area edges, without gaps or borders.
+
+# [[window_rule]]
+# match.app_id = "^discord$"
+# default_maximize_to_edges = true
+
+# Match a standardized surface content hint.
+
+# [[window_rule]]
+# match.content_type = "game"
+# vrr = "always"
+
+# Match a client-defined XDG toplevel tag, such as Proton-EM's game tag.
+
+# [[window_rule]]
+# match.xdg_tag = "^proton-game$"
+# default_fullscreen = true
+
+# Seed a new horizontal scrolling column with a pixel width. The layout controls
+# its tiled height, and existing named columns keep their established width.
+
+# [[window_rule]]
+# match.app_id = "^org[.]example[.]Wide$"
+# default_size = [1200, 600]
+
+# Size a floating window as fractions of the usable area. `default_size` wins
+# on both axes if it is also present.
+
+# [[window_rule]]
+# match.app_id = "^org[.]example[.]Utility$"
+# default_floating = true
+# default_width = 0.5
+# default_height = 0.6
+
+# Dynamic effects and output policies can be combined in one matching rule.
+
+# [[window_rule]]
+# match.app_id = "^firefox$"
+# match.title = "^Library$"
+# default_floating = true
+# default_focused = false
+# focus_on_activate = true
+# opacity = 0.95
+# blur_popups = true
+# blur_ignore_alpha = 0.1
+# vrr = "always"
+# tearing = true
+# hdr = "fullscreen"
+
+# Keep related tiled windows in one named scrolling column. Lower orders appear
+# higher in horizontal scrolling and farther left in vertical scrolling.
+
+# [[window_rule]]
+# match.app_id = "^firefox$"
+# default_scrolling_column = "browsers"
+# default_scrolling_column_order = 10
+
+# Focus-aware rules update as focus changes.
+
+# [[window_rule]]
+# match.is_focused = false
+# opacity = 0.85
+
+# [[window_rule]]
+# match.is_focused = true
+# opacity = 1.0
+
+# ────────────────────────────── Layer Rules ─────────────────────────────────
+# Match layer-shell surfaces such as panels, launchers, notifications, and
+# desktop widgets by namespace. Run `umbriel layers` to inspect live names.
+# Documentation: https://docs.noctalia.dev/umbriel/layer-rules/
+# ────────────────────────────────────────────────────────────────────────────
+
+[[layer_rule]]
+match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$"
+blur = true
+blur_ignore_alpha = 0.5
+blur_popups = true
+blur_optimized = false
+
+# ────────────────────────────── Animation ───────────────────────────────────
+# Parent values provide defaults for every event table. Nested values override
+# only that event. Disable one event to make just that transition instant.
+# Documentation: https://docs.noctalia.dev/umbriel/animation/
+# Every event accepts shader = "path/to/effect.glsl". Inline GLSL is not supported.
+# File paths are relative to this config, including configs loaded via include.
+# Bundled reveal.glsl and squash.glsl can be referenced by their installed absolute paths.
+# Copy examples/shaders beside your config only if you want editable local versions.
+# ────────────────────────────────────────────────────────────────────────────
+
+[animation]
+enabled = true                                  # Master animation switch
+duration_ms = 250                               # Shared duration, 1-10000 ms
+curve = "easeout"                               # Built-in or registered bezier/spring curve name
+
+# Window opening
+[animation.windows_in]
+enabled = true
+duration_ms = 150
+curve = "easeout"
+style = "popin"                                 # popin, zoom, slide, fade, or none
+scale = 0.85                                    # Popin start scale, 0.1-1.0
+# shader = "shaders/reveal.glsl"      # Replaces the built-in opening style
+
+# Window closing
+[animation.windows_out]
+enabled = true
+duration_ms = 150
+curve = "easeout"
+style = "fade"                                  # fade or slide
+# shader = "shaders/reveal.glsl"
+
+# Window movement, resizing, and floating maximize. Visible scratchpad keybind
+# resizing uses this event too.
+[animation.windows_move]
+enabled = true
+duration_ms = 200
+curve = "easeout"
+# shader = "shaders/squash.glsl"      # Subtle compression and settle during move/resize
+
+# Workspace switching
+[animation.workspaces]
+enabled = true
+duration_ms = 250
+curve = "easeout"
+
+# Overview opening, closing, and row settling
+[animation.overview]
+enabled = true
+duration_ms = 250
+curve = "easeout"
+
+# Scratchpad show, hide, and backdrop
+[animation.scratchpad]
+enabled = false
+duration_ms = 250
+curve = "easeout"
+dim = 0.5                                       # Backdrop dim amount, 0.0-1.0
+blur = false                                    # Requires appearance.blur.enabled
+# scale/maximize/fullscreen removed in this umbriel version
+# scale = 0.0
+# maximize = false
+# fullscreen = false
+
+# Focus border color
+[animation.border]
+enabled = false
+duration_ms = 250
+curve = "easeout"
+
+# Unfocused window opacity
+[animation.dim_unfocused]
+enabled = false
+duration_ms = 250
+curve = "easeout"
+dim = 0.0                                       # 0 disables dimming; maximum is 1.0
+
+# Layer-shell surface mapping and unmapping
+[animation.layers]
+enabled = false
+duration_ms = 250
+curve = "easeout"
+
+# Register reusable curves by adding or uncommenting entries below.
+# Documentation: https://docs.noctalia.dev/umbriel/animation/#curves
+
+[animation.beziers]
+# myBezier = [0.05, 0.9, 0.1, 1.0]
+
+[animation.springs]
+# myBounce = { damping = 0.5, stiffness = 200 }
+
+# ─────────────────────── Overview and Hot Corners ───────────────────────────
+# Configure the all-workspaces overview and pointer-triggered corner actions.
+# Overview: https://docs.noctalia.dev/umbriel/workspaces-overview/
+# Hot corners: https://docs.noctalia.dev/umbriel/keybinds/#hot-corners
+# ────────────────────────────────────────────────────────────────────────────
+
+[overview]
+zoom = 0.5                                      # Workspace scale in overview, 0.1-0.75
+# Pinned windows stay hidden until overview closes; visible scratchpads are dismissed.
+# background_blur = true                        # Blur the wallpaper behind overview rows
+# workspace_wallpaper = true                    # Mirror wallpapers inside workspace previews
+# shortcuts = true                              # Show keyboard shortcut badges on windows
+# shortcut_keys = "1234567890"                  # Badge keys in preference order
+
+[hot_corners.top_left]
+enabled = true                                  # Open the overview after resting here
+delay_ms = 500                                  # 0 activates immediately; maximum is 10000
+action = "overview-open"                        # Any normal Umbriel action is accepted
+
+[hot_corners.top_right]
+enabled = false
+delay_ms = 500
+action = "overview-close"
+
+[hot_corners.bottom_left]
+enabled = false
+delay_ms = 500
+action = "overview-toggle"
+
+[hot_corners.bottom_right]
+enabled = false
+delay_ms = 500
+action = "spawn notify-send 'Bottom right'"
+
+# ─────────────────────── Security Context Rules ─────────────────────────────
+# Sandboxed clients receive a restricted Wayland global set. Grant extra
+# globals only to a narrowly matched application that genuinely needs them.
+# Documentation: https://docs.noctalia.dev/umbriel/security/#per-application-grants
+# ────────────────────────────────────────────────────────────────────────────
+
+# Grant a sandboxed clipboard manager both data-control protocol variants.
+# Uncomment the complete block and replace the example application ID.
+
+# [[security_context_rule]]
+# match.sandbox_engine = 'org\.flatpak'
+# match.app_id = 'org\.example\.ClipboardManager'
+# allow_globals = ["ext_data_control_manager_v1", "zwlr_data_control_manager_v1"]
