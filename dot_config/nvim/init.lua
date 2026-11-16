@@ -23,7 +23,8 @@ vim.opt.rtp:prepend(lazypath)
 
 -- Initialize the plugin list with plugins that are always loaded
 local plugins = {
-  { 'folke/which-key.nvim', 
+  { 'folke/which-key.nvim',
+  event = 'VeryLazy',
   dependencies = { "nvim-lua/plenary.nvim", "j-morano/buffer_manager.nvim" },
   opts = {
       preset = "helix",

@@ -120,7 +120,7 @@ return {
 
       require('mini.align').setup()
       require('mini.extra').setup()
-      require('mini.cursorword').setup()
+      -- require('mini.cursorword').setup() -- snacks.words already highlights the word under the cursor
       require('mini.splitjoin').setup()
       require('mini.icons').setup()
       require('mini.sessions').setup()

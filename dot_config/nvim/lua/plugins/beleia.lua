@@ -2,6 +2,7 @@
 return {
   {
     "m00qek/baleia.nvim",
+    cmd = { "BaleiaColorize", "BaleiaLogs" },
     version = "*",
     config = function()
       vim.g.baleia = require("baleia").setup({ })

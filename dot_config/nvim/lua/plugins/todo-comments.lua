@@ -11,6 +11,7 @@ vim.keymap.set('n', '<leader>tt', ":lua require('trouble').toggle('todo')<cr>", 
 return {
   {
     "folke/todo-comments.nvim",
+    event = { "BufReadPost", "BufNewFile" },
     dependencies = { "nvim-lua/plenary.nvim" },
     opts = {
       -- your configuration comes here

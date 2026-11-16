@@ -3,7 +3,7 @@
 return {
   {
     "mg979/vim-visual-multi",
-    lazy = false,
+    event = "VeryLazy",
     config = function()
       -- require("nap").setup()
     end

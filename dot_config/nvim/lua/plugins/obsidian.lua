@@ -22,7 +22,7 @@ return {
     new_notes_location = "notes_subdir",
 
     -- Use [[wikilinks]] everywhere, like the Obsidian app and emacs config.
-    preferred_link_style = "wiki",
+    link = { style = "wiki" },
 
     daily_notes = {
       folder = "Timestamps/Journal",
@@ -48,14 +48,14 @@ return {
 
     -- Don't let obsidian.nvim auto-rewrite YAML frontmatter on save —
     -- avoids it munging existing notes across the mixed org/markdown vault.
-    disable_frontmatter = true,
+    frontmatter = { enabled = false },
 
     -- Picker + completion: use what's already installed.
     picker = {
-      name = "snacks.pick",
+      name = "snacks.picker",
     },
+    -- Completion now comes from obsidian's own built-in LSP server (nvim_cmp option removed).
     completion = {
-      nvim_cmp = true,
       min_chars = 2,
     },
 
@@ -76,28 +76,22 @@ return {
       format = "{{backlinks}} backlinks  {{properties}} properties  {{words}} words  {{chars}} chars  ·  modified {{modified}}",
     },
 
-    mappings = {
-      -- 'gf' follows markdown/wiki links within the vault.
-      ["gf"] = {
-        action = function()
-          return require("obsidian").util.gf_passthrough()
-        end,
-        opts = { noremap = false, expr = true, buffer = true },
-      },
-      -- Toggle checkboxes.
-      ["<leader>ch"] = {
-        action = function()
-          return require("obsidian").util.toggle_checkbox()
-        end,
-        opts = { buffer = true },
-      },
-      -- <leader><cr>: follow link or toggle checkbox depending on context.
-      ["<leader><cr>"] = {
-        action = function()
-          return require("obsidian").util.smart_action()
-        end,
-        opts = { buffer = true, expr = true },
-      },
+    -- Keymaps for notes (the old `mappings` option is gone; obsidian also maps
+    -- <CR> = smart action and ]o / [o = next / previous link by itself).
+    callbacks = {
+      enter_note = function(note)
+        local buf = note.bufnr or 0
+        local actions = require("obsidian.actions")
+        -- 'gf' follows markdown/wiki links within the vault, else plain gf.
+        vim.keymap.set("n", "gf", function()
+          if require("obsidian.api").cursor_link() then return "<cmd>Obsidian follow_link<cr>" end
+          return "gf"
+        end, { buffer = buf, expr = true, desc = "Follow link" })
+        -- Toggle checkboxes.
+        vim.keymap.set("n", "<leader>ch", "<cmd>Obsidian toggle_checkbox<cr>", { buffer = buf, desc = "Toggle checkbox" })
+        -- <leader><cr>: follow link or toggle checkbox depending on context.
+        vim.keymap.set("n", "<leader><cr>", actions.smart_action, { buffer = buf, expr = true, desc = "Obsidian smart action" })
+      end,
     },
   },
   config = function(_, opts)

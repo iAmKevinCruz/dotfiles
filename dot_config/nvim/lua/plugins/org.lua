@@ -15,8 +15,10 @@ vim.api.nvim_create_autocmd('FileType', {
 return {
   {
     'nvim-orgmode/orgmode',
-    event = 'VeryLazy',
+    -- Loaded only for org files, :Org, or the two global keys (agenda / capture).
     ft = { 'org' },
+    cmd = { 'Org' },
+    keys = { '<leader>oa', '<leader>oc' },
     config = function()
       -- Setup orgmode
       require('orgmode').setup({
@@ -80,6 +82,9 @@ return {
 
   {
     "chipsenkbeil/org-roam.nvim",
+    -- Loaded with org files or its global keys (find / capture / insert node, dailies).
+    ft = { "org" },
+    keys = { "<leader>nf", "<leader>nc", "<leader>ni", "<leader>nd" },
     -- tag = "0.1.1",
     dependencies = {
       {
@@ -146,6 +151,7 @@ return {
 
   {
     'akinsho/org-bullets.nvim',
+    ft = { 'org' },
     config = function()
       require('org-bullets').setup()
     end
@@ -153,7 +159,7 @@ return {
 
   {
     'andreadev-it/orgmode-multi-key',
-    event = "VeryLazy",
+    ft = { 'org' },
     config = function()
       require('orgmode-multi-key').setup()
     end

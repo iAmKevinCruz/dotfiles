@@ -1,6 +1,7 @@
 return {
   {
     "douglasjordan2/claudecode.nvim",
+    event = "VeryLazy",
     build = function()
       require("claudecode.build").install()
     end,

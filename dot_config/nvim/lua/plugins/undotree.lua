@@ -5,6 +5,6 @@ vim.keymap.set('n', '<leader>utf', '<CMD>UndotreeFocus<CR>', { desc = 'Open [U]n
 return {
   {
     "mbbill/undotree",
-    event = "VeryLazy",
+    cmd = { "UndotreeToggle", "UndotreeFocus" },
   },
 }

@@ -23,6 +23,8 @@ return {
     quickfile = { enabled = true },
     statuscolumn = { enabled = true },
     scroll = {
+      -- Smooth scrolling off: every <C-d>/<C-u> animated, which lags over mosh/ssh.
+      enabled = false,
       animate = {
         duration = { step = 15, total = 100 },
         easing = "linear",
@@ -364,6 +366,9 @@ return {
     { "gr", function() Snacks.picker.lsp_references() end, nowait = true, desc = "References" },
     { "gI", function() Snacks.picker.lsp_implementations() end, desc = "Goto Implementation" },
     { "gy", function() Snacks.picker.lsp_type_definitions() end, desc = "Goto T[y]pe Definition" },
+    -- moved here from Telescope / fzf-lua
+    { "<leader>gt", function() Snacks.picker.git_status() end, desc = "Search [G]it s[T]atus" },
+    { "<leader>fz", function() Snacks.picker.lines() end, desc = "[F]u[Z]zy current buffer" },
     -- END picker keys
      { "<leader>.",  function() Snacks.scratch() end, desc = "Toggle Scratch Buffer" },
     { "<leader>un", function() Snacks.notifier.hide() end, desc = "Dismiss All Notifications" },

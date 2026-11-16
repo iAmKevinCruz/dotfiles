@@ -5,6 +5,7 @@ vim.keymap.set('n', '<leader>zt', '<CMD>Twilight<CR>', { desc = '[T]wilight togg
 return {
   {
     "folke/zen-mode.nvim",
+    cmd = { "ZenMode", "Twilight" },
     dependencies = {
       {
         "folke/twilight.nvim",

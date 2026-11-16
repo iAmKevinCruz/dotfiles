@@ -1,5 +1,8 @@
 return {
   "xvzc/chezmoi.nvim",
+  -- Loads when a chezmoi source file is opened (the autocmd below requires it) or by command.
+  lazy = true,
+  cmd = { "ChezmoiEdit", "ChezmoiList" },
   dependencies = { "nvim-lua/plenary.nvim" },
   config = function()
     require("chezmoi").setup({
