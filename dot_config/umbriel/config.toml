@@ -457,6 +457,11 @@ follows_mouse = false                           # Focus the pointer target after
 "Ctrl+Alt+Delete" = { action = "session-quit", repeat = false }
 "Mod+Shift+P" = { action = "dpms-off", repeat = false }
 "Ctrl+Space" = { action = "spawn handy --toggle-transcription", repeat = false }
+# Wispr Flow (AI-edited dictation). Umbriel has no GlobalShortcuts portal, so
+# the compositor owns the binds. Tap Ctrl+Super (either key first) to start or
+# stop hands-free dictation. See ~/.local/bin/flow-dictate.
+"Ctrl+Super_L" = { action = "spawn /home/kevin/.local/bin/flow-dictate", repeat = false }
+"Super+Control_L" = { action = "spawn /home/kevin/.local/bin/flow-dictate", repeat = false }
 
 # App focus-or-launch (meh = Ctrl+Alt+Shift)
 "Ctrl+Alt+Shift+Z" = { action = "spawn /home/kevin/.local/bin/focus-or-launch ^zen$ zen-browser", repeat = false }
@@ -469,6 +474,8 @@ follows_mouse = false                           # Focus the pointer target after
 "Ctrl+Alt+Shift+N" = { action = "spawn /home/kevin/.local/bin/focus-or-launch ^ZenNotes$ /home/kevin/Applications/ZenNotes.AppImage --disable-renderer-backgrounding --disable-backgrounding-occluded-windows --disable-background-timer-throttling", repeat = false }
 "Ctrl+Alt+Shift+O" = { action = "spawn /home/kevin/.local/bin/focus-or-launch obsidian /home/kevin/Applications/Obsidian.AppImage", repeat = false }
 "Ctrl+Alt+Shift+H" = { action = "spawn /home/kevin/.local/bin/focus-or-launch ^herdr-app$ /home/kevin/.local/bin/herdr-app", repeat = false }
+"Ctrl+Alt+Shift+C" = { action = "spawn /home/kevin/.local/bin/focus-or-launch ^com.anthropic.Claude$ claude-desktop", repeat = false }
+"Ctrl+Alt+Shift+U" = { action = "spawn /home/kevin/.local/bin/focus-or-launch ^clickup$ /home/kevin/Applications/Clickup_desktop.AppImage", repeat = false }
 
 # Wispr Flow recovery: Hub window goes dead after the meeting-shortcut/Back
 # interaction bricks it (tray menu + Alt+Super+M both no-op). Force-quits and

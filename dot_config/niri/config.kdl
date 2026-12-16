@@ -689,3 +689,6 @@ binds {
 }
 
 include "noctalia.kdl"
+
+// Wispr Flow: added by its installer, removed by its --uninstall
+include optional=true "wispr-flow.kdl"
