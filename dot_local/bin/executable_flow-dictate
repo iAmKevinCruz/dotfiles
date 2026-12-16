@@ -5,8 +5,12 @@ umbriel spawns this when Ctrl+Super goes down. It watches the input devices
 until the chord is released, and does nothing if any other key, button or
 scroll was used meanwhile, so Ctrl+Super+<key> shortcuts never open the mic.
 Reading /dev/input needs the "input" group. Starts Flow if it isn't running.
+
+Flow restores the old clipboard after pasting and has no setting to keep the
+text, so after a stop this reads the result from Flow's history (read-only)
+and puts it on the clipboard.
 """
-import fcntl, glob, os, select, struct, subprocess, sys, time
+import fcntl, glob, os, select, sqlite3, struct, subprocess, sys, time
 
 EV_KEY, EV_REL = 1, 2
 CTRL, SUPER = {29, 97}, {125, 126}
@@ -17,6 +21,8 @@ EVENT = struct.Struct("llHHi")
 BUS = ["busctl", "--user", "--timeout=2"]
 TARGET = ["ai.wispr.Flow", "/ai/wispr/Flow", "ai.wispr.Flow.Dictation"]
 FLOW = os.path.expanduser("~/.local/bin/wispr-flow")
+HISTORY = "file:" + os.path.expanduser("~/.config/Wispr Flow/flow.sqlite") + "?mode=ro"
+RESTORE_WAIT = 2  # seconds for Flow to paste and put the old clipboard back
 
 
 def held(fds):
@@ -66,10 +72,49 @@ def bus(verb, member):
     return subprocess.run(BUS + [verb] + TARGET + [member], capture_output=True, text=True)
 
 
-if tapped_alone():
+def latest():
+    """(id, text) of the newest finished dictation, or (None, None)."""
+    try:
+        db = sqlite3.connect(HISTORY, uri=True, timeout=2)
+        try:
+            row = db.execute(
+                "SELECT transcriptEntityId, formattedText FROM History"
+                " WHERE length(trim(coalesce(formattedText, ''))) > 0"
+                " ORDER BY timestamp DESC LIMIT 1").fetchone()
+        finally:
+            db.close()
+    except sqlite3.Error:
+        return None, None
+    return row or (None, None)
+
+
+def copy_result(previous):
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        entry, text = latest()
+        if entry and entry != previous:
+            time.sleep(RESTORE_WAIT)
+            subprocess.run(["wl-copy"], input=(latest()[1] or text).strip(), text=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return
+        time.sleep(0.2)
+
+
+def main():
+    if not tapped_alone():
+        return
     state = bus("get-property", "Dictating")
     if state.returncode:
         subprocess.Popen([FLOW, "--toggle-dictation"], start_new_session=True,
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    elif "true" in state.stdout:
+        previous = latest()[0]
+        bus("call", "Stop")
+        if previous:
+            copy_result(previous)
     else:
-        bus("call", "Stop" if "true" in state.stdout else "ToggleHandsFree")
+        bus("call", "ToggleHandsFree")
+
+
+if __name__ == "__main__":
+    main()
